@@ -1,0 +1,114 @@
+name: Build installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      spoolman_version:
+        description: 'Spoolman version to package, e.g. 0.27.1 (or "latest")'
+        default: latest
+        required: true
+      installer_revision:
+        description: Installer revision (bump when re-releasing the same Spoolman version)
+        default: "1"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem "$env:ProgramFiles\Inno Setup *\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue)) {
+            choco install innosetup --no-progress -y
+          }
+
+      # Tags look like v0.27.1 (installer revision 1) or v0.27.1-2 (revision 2).
+      - name: Work out versions
+        id: versions
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.spoolman_version }}
+          INPUT_REVISION: ${{ github.event.inputs.installer_revision }}
+        run: |
+          $version = "latest"; $revision = "1"
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $tag = $env:GITHUB_REF_NAME.TrimStart("v")
+            $parts = $tag -split "-", 2
+            $version = $parts[0]
+            if ($parts.Count -gt 1) { $revision = $parts[1] }
+          } elseif ($env:INPUT_VERSION) {
+            $version = $env:INPUT_VERSION; $revision = $env:INPUT_REVISION
+          }
+          "spoolman=$version" >> $env:GITHUB_OUTPUT
+          "revision=$revision" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        shell: powershell
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .\build\build.ps1 -SpoolmanVersion "${{ steps.versions.outputs.spoolman }}" -InstallerRevision ${{ steps.versions.outputs.revision }}
+
+      - name: Smoke test (install silently, check Spoolman answers, uninstall)
+        shell: powershell
+        run: |
+          $setup = Get-ChildItem out\SpoolmanSetup-*.exe | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=out\install-test.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
+          $info = Invoke-RestMethod http://127.0.0.1:7912/api/v1/info -TimeoutSec 30
+          Write-Host "Spoolman $($info.version) is running, database: $($info.db_type)"
+          (Invoke-WebRequest http://127.0.0.1:7912/ -UseBasicParsing).StatusCode
+          Get-NetFirewallRule -Group Spoolman | Format-Table DisplayName, Enabled, Direction
+          & "C:\Program Files\Spoolman\python\python.exe" "C:\Program Files\Spoolman\tools\printer_simulator.py" --printers 4 --minutes 1 --speed 120 --interval 2
+          if ($LASTEXITCODE -ne 0) { throw "Printer simulator checks failed" }
+          & "C:\Program Files\Spoolman\python\python.exe" "C:\Program Files\Spoolman\tools\printer_simulator.py" --cleanup --yes
+          Start-Process "C:\Program Files\Spoolman\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
+          if (Get-Service Spoolman -ErrorAction SilentlyContinue) { throw "Service was not removed by the uninstaller" }
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            out/install-test.log
+            C:/ProgramData/Spoolman/logs/
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          Get-ChildItem out\SpoolmanSetup-*.exe | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content out\SHA256SUMS.txt
+          Get-Content out\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: |
+            out/SpoolmanSetup-*.exe
+            out/SHA256SUMS.txt
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/SpoolmanSetup-*.exe
+            out/SHA256SUMS.txt
+          body: |
+            Windows installer for **Spoolman ${{ steps.versions.outputs.spoolman }}**.
+
+            **New here?** Download `SpoolmanSetup-${{ steps.versions.outputs.spoolman }}.exe` below and follow the [installation guide](https://github.com/${{ github.repository }}/blob/main/docs/installation.md).
+            **Upgrading?** Just run the new installer – your data is kept.
+
+            What's new in Spoolman itself: https://github.com/Donkie/Spoolman/releases/tag/v${{ steps.versions.outputs.spoolman }}

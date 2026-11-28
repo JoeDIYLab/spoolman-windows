@@ -1,0 +1,31 @@
+<!--
+  Windows service definition for Spoolman, read by WinSW (https://github.com/winsw/winsw).
+  SpoolmanService.exe is WinSW renamed; it picks up this file because the names match.
+  %BASE% is the folder this file is in: C:\Program Files\Spoolman\service
+-->
+<service>
+  <id>Spoolman</id>
+  <name>Spoolman</name>
+  <description>Spoolman filament spool tracker. Web interface: http://localhost:7912 (port can be changed in C:\ProgramData\Spoolman\spoolman.env).</description>
+
+  <executable>%BASE%\..\python\python.exe</executable>
+  <arguments>"%BASE%\launcher.py"</arguments>
+  <workingdirectory>%BASE%\..\server</workingdirectory>
+
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+
+  <!-- If Spoolman ever stops unexpectedly, start it again. -->
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="2 min"/>
+  <resetfailure>1 hour</resetfailure>
+
+  <stoptimeout>20 sec</stoptimeout>
+
+  <logpath>%ProgramData%\Spoolman\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

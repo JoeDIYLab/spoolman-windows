@@ -1,0 +1,6 @@
+# Build output and download cache
+out/
+
+# Python
+__pycache__/
+*.pyc
