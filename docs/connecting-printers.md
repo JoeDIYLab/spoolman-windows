@@ -5,6 +5,7 @@ Spoolman updates the spool automatically. You only tell the printer which spool 
 
 - [Step 1 – Get Spoolman's address](#step-1--get-spoolmans-address)
 - [Step 2 – Check the printer can reach Spoolman](#step-2--check-the-printer-can-reach-spoolman)
+- [Using Spoolman on your phone](#using-spoolman-on-your-phone)
 - [Klipper with Mainsail or Fluidd (Moonraker)](#klipper-with-mainsail-or-fluidd-moonraker)
 - [OctoPrint](#octoprint)
 - [Home Assistant](#home-assistant)
@@ -38,6 +39,41 @@ If it doesn't load, see
 
 For a full test without a printer, run the [printer simulator](testing-with-simulated-printers.md#testing-over-the-network)
 from another computer on the network.
+
+---
+
+## Using Spoolman on your phone
+
+Spoolman works in your phone's web browser, so you can check spools, adjust weights or scan labels
+standing next to the printer. Nothing needs to be installed on the phone.
+
+### 1. Set the PC's network to Private
+
+Windows treats **Public** networks (cafés, airports) as untrusted and can block phones and printers
+from reaching the PC. Your home network should be **Private**:
+
+1. On the Spoolman PC, open **Settings → Network & internet**.
+2. Click **Wi-Fi** (or **Ethernet** if the PC is plugged in with a cable), then click the network
+   you're connected to (on Wi-Fi: **[your network] properties**).
+3. Under **Network profile type**, choose **Private network**.
+
+   On Windows 10 this is called **Network profile → Private**.
+
+> 💡 Only do this for your own home network, never for public Wi-Fi.
+
+### 2. Open Spoolman on the phone
+
+1. Connect the phone to the **same Wi-Fi** as the PC (not mobile data, and not a guest network).
+2. In the phone's browser, type the address from
+   [step 1](#step-1--get-spoolmans-address), e.g. `http://192.168.1.50:7912`.
+3. **Add it to your home screen** so it opens like an app:
+   - **iPhone (Safari):** Share button → **Add to Home Screen**
+   - **Android (Chrome):** ⋮ menu → **Add to Home screen**
+
+If the page doesn't load, turn off any VPN on the phone and the PC, and see
+[Troubleshooting → My printer or phone can't connect](troubleshooting.md#my-printer-or-phone-cant-connect).
+For QR labels that open on the phone, see
+[QR codes open "localhost"](troubleshooting.md#qr-codes-open-localhost-or-dont-work-on-my-phone).
 
 ---
 

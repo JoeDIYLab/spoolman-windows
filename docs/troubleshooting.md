@@ -41,6 +41,11 @@ Work through this list – it's almost always one of these.
 **☐ Are you using the network address, not `localhost`?** On the printer you need the address
 from **Start menu → Spoolman → Spoolman address for printers**, like `http://192.168.1.50:7912`.
 
+**☐ Is the PC's network set to Private?** Windows treats *Public* networks as untrusted and can
+block other devices from reaching the PC. On the Spoolman PC open **Settings → Network & internet →
+Wi-Fi** (or **Ethernet**) → click your network → set **Network profile type** to **Private**. See
+[Using Spoolman on your phone](connecting-printers.md#using-spoolman-on-your-phone).
+
 **☐ Has the PC's address changed?** Open the address window again and compare it with what's on
 the printer. If it changed, update the printer, and set up a
 [fixed address](installation.md#recommended-give-your-pc-a-fixed-address) so it doesn't happen again.

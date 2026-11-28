@@ -55,7 +55,7 @@ The full walk-through, with every screen explained, is in the
 |---|---|
 | 📥 [Installation guide](docs/installation.md) | Installing, upgrading, uninstalling, moving an existing Spoolman database to Windows |
 | 🧵 [Using Spoolman](docs/using-spoolman.md) | Beginner's guide: adding filaments and spools, tracking usage, locations, labels & QR codes |
-| 🖨️ [Connecting your 3D printers](docs/connecting-printers.md) | Klipper (Mainsail/Fluidd), OctoPrint, Home Assistant and others |
+| 🖨️ [Connecting your 3D printers](docs/connecting-printers.md) | Klipper (Mainsail/Fluidd), OctoPrint, Home Assistant and others, plus [using Spoolman on your phone](docs/connecting-printers.md#using-spoolman-on-your-phone) |
 | 🧪 [Testing with simulated printers](docs/testing-with-simulated-printers.md) | No printer handy? Simulate several printers and check that Spoolman records everything correctly |
 | ⚙️ [Settings and maintenance](docs/settings-and-maintenance.md) | Spoolman Manager, changing the port, backups and restoring, where files are kept |
 | 🛟 [Troubleshooting](docs/troubleshooting.md) | Spoolman won't open, printer can't connect, and other common problems |
