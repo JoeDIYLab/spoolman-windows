@@ -894,7 +894,7 @@ class Bridge:
             self.save()
 
     def summarize(self, printer, job, state) -> None:
-        how = {"FINISH": "finished", "FAILED": "failed or was cancelled"}.get(state, "ended")
+        how = {"FINISH": "finished", "FAILED": "was cancelled or stopped"}.get(state, "ended")
         parts = []
         for fil in job.get("filaments") or []:
             text = "%.1f g %s on %s" % (fil["recorded"], fil["type"], fil["spool"] or ("slot " + str(fil["slot"])))

@@ -484,7 +484,8 @@ class PrintQueue(threading.Thread):
                 self.say("finished %s" % name)
             else:
                 printer.report({"gcode_state": "FAILED"})
-                self.say("cancelled %s at %d%%" % (name, end))
+                self.say("cancelled %s at %d%% (on purpose: only %d%% of its filament should be recorded)"
+                         % (name, end, end))
             for slot, g in zip(slots, grams):
                 self.spools.add_expected(self.spools.spool_for(spec["name"], slot)["id"], g * end / 100.0)
             printer.report({"ams": {"tray_now": "255"}})
