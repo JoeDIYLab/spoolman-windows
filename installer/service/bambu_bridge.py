@@ -172,6 +172,12 @@ def slots_from_report(report: dict) -> list:
     return list(found.values())
 
 
+def job_key(report: dict) -> str:
+    """Identifies a print. Reprinting a file from the printer's card can give the same key again."""
+    return "|".join(str(report.get(k, "")) for k in
+                    ("task_id", "subtask_id", "subtask_name", "gcode_file", "gcode_start_time"))
+
+
 def deep_merge(target: dict, update: dict) -> None:
     """P1 and A1 printers only send what changed; keep a complete picture."""
     for key, value in update.items():
@@ -451,7 +457,6 @@ class Spoolman:
         return sorted(found, key=lambda s: (s.get("last_used") or "", s.get("id", 0)), reverse=True)
 
     def use(self, spool_id: int, grams: float) -> dict:
-        self._spools = None
         return self._request("PUT", "/spool/%d/use" % spool_id, {"use_weight": round(grams, 3)})
 
 
@@ -476,6 +481,10 @@ class BambuPrinter:
         self.error = ""
         self.last_message = 0.0
         self._report: dict = {}
+        # Copies of the status at every change of print or print state, so a print's end is never
+        # missed even when the bridge falls behind (slow PC, slow Spoolman).
+        self._changes: list = []
+        self._last_change = None
         self._print_commands: list = []  # recent "project_file" commands (how a print was started)
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -492,6 +501,13 @@ class BambuPrinter:
     def snapshot(self) -> tuple:
         with self._lock:
             return json.loads(json.dumps(self._report)), list(self._print_commands)
+
+    def take_reports(self) -> tuple:
+        """The status at every change since the last call, then the current status, oldest first."""
+        with self._lock:
+            reports = self._changes + [json.loads(json.dumps(self._report))]
+            self._changes = []
+            return reports, list(self._print_commands)
 
     def _run(self) -> None:
         delay = 5
@@ -547,8 +563,16 @@ class BambuPrinter:
             if command == "project_file":
                 self._print_commands = (self._print_commands + [(time.time(), report)])[-5:]
             elif command in (None, "push_status"):
+                previous = dict(self._report)
                 deep_merge(self._report, report)
                 self.last_message = time.time()
+                change = (self._report.get("gcode_state"), job_key(self._report))
+                if change != self._last_change:
+                    if self._last_change is not None and previous.get("gcode_state"):
+                        # Keep the status just before the change too, with the progress reached.
+                        self._changes.append(json.loads(json.dumps(previous)))
+                    self._changes = (self._changes + [json.loads(json.dumps(self._report))])[-200:]
+                    self._last_change = change
 
     def download_print_file(self, candidates: list, name: str, dest: Path) -> str:
         """Downloads the first candidate that exists; returns its path on the printer."""
@@ -650,7 +674,9 @@ class Bridge:
         while not self._stop.wait(2.0):
             for printer in self.printers:
                 try:
-                    self.process(printer)
+                    reports, commands = printer.take_reports()
+                    for report in reports:
+                        self.process(printer, report, commands)
                 except Exception:
                     log.exception("%s: unexpected error", printer.name)
             if time.monotonic() - self._last_status > 5:
@@ -659,14 +685,12 @@ class Bridge:
 
     # -- state machine --
 
-    def process(self, printer: BambuPrinter) -> None:
-        report, commands = printer.snapshot()
+    def process(self, printer: BambuPrinter, report: dict, commands: list) -> None:
         state = str(report.get("gcode_state") or "").upper()
         if not state:
             return
         progress = max(0, min(100, _int(report.get("mc_percent"), 0)))
-        key = "|".join(str(report.get(k, "")) for k in
-                       ("task_id", "subtask_id", "subtask_name", "gcode_file", "gcode_start_time"))
+        key = job_key(report)
         job = self.jobs.get(printer.name)
 
         if state in ACTIVE_STATES:

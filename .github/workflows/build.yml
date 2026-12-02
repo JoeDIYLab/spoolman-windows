@@ -77,6 +77,14 @@ jobs:
           Start-Process "C:\Program Files\Spoolman\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
           if (Get-Service Spoolman -ErrorAction SilentlyContinue) { throw "Service was not removed by the uninstaller" }
 
+      # upload-artifact only takes files inside the workspace, so copy Spoolman's logs into out\ first.
+      - name: Collect logs on failure
+        if: failure()
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force out\logs | Out-Null
+          Copy-Item C:\ProgramData\Spoolman\logs\* out\logs -Recurse -ErrorAction SilentlyContinue
+
       - name: Upload logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -84,7 +92,7 @@ jobs:
           name: logs
           path: |
             out/install-test.log
-            C:/ProgramData/Spoolman/logs/
+            out/logs/
 
       - name: Checksum
         shell: pwsh
