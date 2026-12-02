@@ -15,9 +15,18 @@
 
 ## The Spoolman Manager
 
-**Start menu → Spoolman → Spoolman Manager** opens a simple menu. It shows whether Spoolman is
-running and its addresses, then lets you pick an option by typing its number and pressing
-**Enter**:
+The Spoolman Manager is a small program on the **Windows PC** where Spoolman is installed. It's
+not part of the Spoolman website, and you can't open it from a phone or another computer.
+
+To open it:
+
+1. Click the **Windows Start button** (the Windows logo on the taskbar), or press the **Windows key**.
+2. Type **Spoolman Manager** and press **Enter**.
+   Or, on Windows 11, click **All apps**, then scroll to the **Spoolman** folder and click
+   **Spoolman Manager**. On Windows 10 the **Spoolman** folder is in the Start menu's app list.
+
+A text window opens. It shows whether Spoolman is running and its addresses, then lets
+you pick an option by typing its number and pressing **Enter**:
 
 | Option | What it does |
 |---|---|
@@ -30,10 +39,11 @@ running and its addresses, then lets you pick an option by typing its number and
 | **7** Edit settings | Opens the settings file in Notepad, then offers to restart |
 | **8** Open the logs folder | For troubleshooting |
 | **9** Open the data folder | Your database, backups, settings and logs |
+| **B** Bambu Lab printers | Shows your Bambu Lab printers and what's loaded in each slot, edits their settings and tests the connection. See [Bambu Lab printers](bambu-lab.md). |
 | **R** Repair Spoolman | Runs setup again: reinstalls packages, the service and the firewall rule |
 | **Q** Quit | Closes the menu. Spoolman keeps running. |
 
-Options that change the service (3, 4, 5, 7 and R) ask for administrator permission.
+Options that change the service or the printer settings (3, 4, 5, 7, B and R) ask for administrator permission.
 
 ## Where everything is kept
 
@@ -42,7 +52,8 @@ Options that change the service (3, 4, 5, 7 and R) ask for administrator permiss
 | **Your database** | `C:\ProgramData\Spoolman\data\spoolman.db` |
 | **Automatic backups** | `C:\ProgramData\Spoolman\backups\` |
 | **Settings file** | `C:\ProgramData\Spoolman\spoolman.env` |
-| **Logs** | `C:\ProgramData\Spoolman\logs\` |
+| **Bambu Lab printer settings** | `C:\ProgramData\Spoolman\bambu-printers.ini` (only administrators can open it, because it contains your printers' access codes) |
+| **Logs** | `C:\ProgramData\Spoolman\logs\` (the Bambu Lab bridge writes `bambu-bridge.log`) |
 | Program files | `C:\Program Files\Spoolman\` |
 
 `C:\ProgramData` is a hidden folder. To browse to it, type the path into File Explorer's address bar,
