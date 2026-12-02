@@ -5,6 +5,9 @@ same time. They report their filament use to Spoolman just like real printers do
 finished, it checks that Spoolman recorded every gram on the right spool and tells you whether
 everything works.
 
+> 🎋 **Bambu Lab printers** are tested with their own simulator:
+> [Bambu Lab printers → Test with simulated printers](bambu-lab.md#no-printer-nearby-test-with-simulated-printers).
+
 It's a good way to:
 
 - check a new installation before connecting real printers

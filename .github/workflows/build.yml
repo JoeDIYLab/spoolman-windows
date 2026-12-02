@@ -71,6 +71,9 @@ jobs:
           & "C:\Program Files\Spoolman\python\python.exe" "C:\Program Files\Spoolman\tools\printer_simulator.py" --printers 4 --minutes 1 --speed 120 --interval 2
           if ($LASTEXITCODE -ne 0) { throw "Printer simulator checks failed" }
           & "C:\Program Files\Spoolman\python\python.exe" "C:\Program Files\Spoolman\tools\printer_simulator.py" --cleanup --yes
+          & "C:\Program Files\Spoolman\python\python.exe" "C:\Program Files\Spoolman\tools\bambu_simulator.py" --interval 1
+          if ($LASTEXITCODE -ne 0) { throw "Bambu Lab simulator checks failed" }
+          & "C:\Program Files\Spoolman\python\python.exe" "C:\Program Files\Spoolman\tools\bambu_simulator.py" --cleanup --yes
           Start-Process "C:\Program Files\Spoolman\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
           if (Get-Service Spoolman -ErrorAction SilentlyContinue) { throw "Service was not removed by the uninstaller" }
 

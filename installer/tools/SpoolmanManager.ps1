@@ -15,9 +15,12 @@
       Logs      Open the logs folder
       Data      Open the data folder
       Repair    Re-run setup (packages, service, firewall)
+      Bambu     Bambu Lab printers: status, settings, connection test
+      BambuEdit / BambuTest
 #>
 param(
-    [ValidateSet("Menu", "Open", "Address", "Status", "Start", "Stop", "Restart", "Backup", "Settings", "Logs", "Data", "Repair")]
+    [ValidateSet("Menu", "Open", "Address", "Status", "Start", "Stop", "Restart", "Backup", "Settings", "Logs", "Data", "Repair",
+                 "Bambu", "BambuEdit", "BambuTest")]
     [string]$Action = "Menu",
     [switch]$Pause
 )
@@ -25,6 +28,8 @@ param(
 $InstallDir  = Split-Path $PSScriptRoot -Parent
 $DataRoot    = Join-Path $env:ProgramData "Spoolman"
 $ConfigFile  = Join-Path $DataRoot "spoolman.env"
+$BambuConfigFile = Join-Path $DataRoot "bambu-printers.ini"
+$BambuStatusFile = Join-Path $DataRoot "data\bambu-status.json"
 $ServiceName = "Spoolman"
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -185,6 +190,92 @@ function Invoke-Repair {
     }
 }
 
+function Show-BambuStatus {
+    $status = $null
+    if (Test-Path $BambuStatusFile) {
+        try { $status = Get-Content $BambuStatusFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+    }
+    if (-not $status -or -not $status.printers) {
+        Write-Host "  No Bambu Lab printers are connected." -ForegroundColor Yellow
+        Write-Host "  Choose 'Add or edit printers' to set them up, then restart Spoolman."
+        return
+    }
+    $age = [int]((Get-Date) - [datetime]$status.updated).TotalSeconds
+    if ($age -gt 60) {
+        Write-Host "  (This information is $age seconds old - is Spoolman running?)" -ForegroundColor Yellow
+    }
+    if (-not $status.spoolman_reachable) {
+        Write-Host "  The bridge can't reach Spoolman right now." -ForegroundColor Yellow
+    }
+    foreach ($p in $status.printers) {
+        Write-Host ""
+        if ($p.connected) {
+            $state = if ($p.state) { $p.state } else { "connected" }
+            $job = if ($p.print -and $p.state -ne "IDLE") { " - $($p.print) ($($p.progress)%)" } else { "" }
+            Write-Host ("  {0} ({1}): {2}{3}" -f $p.name, $p.host, $state, $job) -ForegroundColor Green
+        } else {
+            Write-Host ("  {0} ({1}): NOT CONNECTED - {2}" -f $p.name, $p.host, $p.error) -ForegroundColor Red
+        }
+        foreach ($s in $p.slots) {
+            $loaded = (@($s.type, $s.color, $s.name) | Where-Object { $_ }) -join " "
+            if (-not $loaded) { $loaded = "(empty)" }
+            $spool = if ($s.spool) { $s.spool } else { "no spool with location '$($s.location)'" }
+            Write-Host ("    {0,-5} {1,-28} -> {2}" -f $s.code, $loaded, $spool)
+        }
+        if ($p.last_job -and $p.last_job.filaments) {
+            Write-Host "    Last print: $($p.last_job.name)"
+            foreach ($f in $p.last_job.filaments) {
+                $where = if ($f.spool) { $f.spool } elseif ($f.slot) { "slot $($f.slot)" } else { "unknown slot" }
+                $line = "      {0:N1} g {1} recorded on {2}" -f $f.recorded, $f.type, $where
+                if ($f.pending -ge 0.01) { $line += (" ({0:N1} g waiting)" -f $f.pending) }
+                Write-Host $line
+            }
+        }
+    }
+}
+
+function Edit-BambuSettings {
+    if (-not (Request-Admin "BambuEdit")) { return }
+    if (-not (Test-Path $BambuConfigFile)) {
+        Write-Host "  The printer settings file is missing. Choose 'Repair Spoolman' to create it." -ForegroundColor Red
+        return
+    }
+    Start-Process notepad.exe -ArgumentList "`"$BambuConfigFile`"" -Wait
+    $answer = [System.Windows.Forms.MessageBox]::Show(
+        "Restart Spoolman now so the printer changes take effect?",
+        "Bambu Lab printers", "YesNo", "Question")
+    if ($answer -eq "Yes") { Invoke-ServiceCommand "Restart" }
+}
+
+function Test-BambuPrinters {
+    if (-not (Request-Admin "BambuTest")) { return }
+    & (Join-Path $InstallDir "python\python.exe") (Join-Path $InstallDir "service\bambu_bridge.py") --test
+}
+
+function Show-BambuMenu {
+    while ($true) {
+        Clear-Host
+        Write-Host ""
+        Write-Host "  BAMBU LAB PRINTERS" -ForegroundColor Cyan
+        Write-Host "  ==================" -ForegroundColor Cyan
+        Show-BambuStatus
+        Write-Host ""
+        Write-Host "   1  Refresh"
+        Write-Host "   2  Add or edit printers"
+        Write-Host "   3  Test the connection to my printers"
+        Write-Host "   4  Open the bridge log"
+        Write-Host "   Q  Back"
+        Write-Host ""
+        $choice = (Read-Host "  Choose an option").Trim().ToUpper()
+        switch ($choice) {
+            "2" { Edit-BambuSettings; Read-Host "`n  Press Enter to continue" | Out-Null }
+            "3" { Test-BambuPrinters; Read-Host "`n  Press Enter to continue" | Out-Null }
+            "4" { Start-Process notepad.exe -ArgumentList "`"$(Join-Path $DataRoot 'logs\bambu-bridge.log')`"" }
+            "Q" { return }
+        }
+    }
+}
+
 function Invoke-Action([string]$Name) {
     switch ($Name) {
         "Open"     { Start-Process "http://localhost:$(Get-Port)" }
@@ -198,6 +289,9 @@ function Invoke-Action([string]$Name) {
         "Logs"     { Start-Process explorer.exe (Join-Path $DataRoot "logs") }
         "Data"     { Start-Process explorer.exe $DataRoot }
         "Repair"   { Invoke-Repair }
+        "Bambu"    { Show-BambuMenu }
+        "BambuEdit" { Edit-BambuSettings }
+        "BambuTest" { Test-BambuPrinters }
     }
 }
 
@@ -217,6 +311,7 @@ $menu = [ordered]@{
     "7" = @("Settings", "Edit settings")
     "8" = @("Logs", "Open the logs folder")
     "9" = @("Data", "Open the data folder (database and backups)")
+    "B" = @("Bambu", "Bambu Lab printers (status, setup, test)")
     "R" = @("Repair", "Repair Spoolman (re-run setup)")
 }
 
@@ -236,7 +331,7 @@ while ($true) {
     if ($menu.Contains($choice)) {
         Write-Host ""
         Invoke-Action $menu[$choice][0]
-        if ($menu[$choice][0] -notin @("Open", "Address", "Logs", "Data")) {
+        if ($menu[$choice][0] -notin @("Open", "Address", "Logs", "Data", "Bambu")) {
             Read-Host "`n  Press Enter to go back to the menu" | Out-Null
         }
     }

@@ -4,8 +4,8 @@
 
 [Spoolman](https://github.com/Donkie/Spoolman) is a free, popular tool for keeping track of your
 filament spools: what you own, how much is left on each spool, where it's stored, and what it cost.
-Connected printers (Klipper/Moonraker, OctoPrint and others) update the remaining filament
-automatically while they print.
+Connected printers (Klipper/Moonraker, OctoPrint, **Bambu Lab** and others) update the remaining
+filament automatically while they print.
 
 Spoolman is normally installed with Docker or on a Raspberry Pi. **This project packages it as a
 regular Windows installer** so anyone can set it up in a few clicks.
@@ -45,6 +45,8 @@ regular Windows installer** so anyone can set it up in a few clicks.
 Then connect your printer – see [Connecting your 3D printers](docs/connecting-printers.md).
 No printer nearby? **Start menu → Spoolman → Test Spoolman (simulated printers)** checks that
 everything works – see [Testing with simulated printers](docs/testing-with-simulated-printers.md).
+For Bambu Lab printers use **Test Bambu Lab bridge (simulated printers)** – see
+[Bambu Lab printers](docs/bambu-lab.md#no-printer-nearby-test-with-simulated-printers).
 
 The full walk-through, with every screen explained, is in the
 [**Installation guide**](docs/installation.md).
@@ -56,6 +58,7 @@ The full walk-through, with every screen explained, is in the
 | 📥 [Installation guide](docs/installation.md) | Installing, upgrading, uninstalling, moving an existing Spoolman database to Windows |
 | 🧵 [Using Spoolman](docs/using-spoolman.md) | Beginner's guide: adding filaments and spools, tracking usage, locations, labels & QR codes |
 | 🖨️ [Connecting your 3D printers](docs/connecting-printers.md) | Klipper (Mainsail/Fluidd), OctoPrint, Home Assistant and others, plus [using Spoolman on your phone](docs/connecting-printers.md#using-spoolman-on-your-phone) |
+| 🎋 [Bambu Lab printers](docs/bambu-lab.md) | Record filament use from A1, P1S, P2S, X1 and H2D printers and their AMS |
 | 🧪 [Testing with simulated printers](docs/testing-with-simulated-printers.md) | No printer handy? Simulate several printers and check that Spoolman records everything correctly |
 | ⚙️ [Settings and maintenance](docs/settings-and-maintenance.md) | Spoolman Manager, changing the port, backups and restoring, where files are kept |
 | 🛟 [Troubleshooting](docs/troubleshooting.md) | Spoolman won't open, printer can't connect, and other common problems |

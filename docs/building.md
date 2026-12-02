@@ -10,6 +10,8 @@ build/build.ps1                downloads and assembles everything into out/stage
 installer/Spoolman.iss         the Inno Setup installer script (wizard, shortcuts, uninstaller)
 installer/service/
   launcher.py                  starts Spoolman with the Windows folders and settings
+  bambu_bridge.py              Bambu Lab bridge (MQTT + FTPS, stdlib only); launcher.py starts it
+                               in the background when bambu-printers.ini lists printers
   SpoolmanService.xml          WinSW service definition (auto start, restart on crash, log files)
 installer/tools/
   Configure.ps1                runs at install time: packages, service, firewall, first start
@@ -18,6 +20,8 @@ installer/tools/
 simulator/
   printer_simulator.py         simulated printers + end-to-end checks (stdlib only; also shipped in tools\)
   Test-Spoolman.bat            double-click launcher for it
+  bambu_simulator.py           simulated Bambu Lab printers (MQTT + FTP) + checks of the Bambu bridge
+  Test-Bambu.bat               double-click launcher for it
 .github/workflows/build.yml    builds on every push, smoke-tests with the simulator, publishes releases for tags
 ```
 

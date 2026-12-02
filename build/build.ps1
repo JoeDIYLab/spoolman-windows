@@ -121,7 +121,9 @@ Copy-Item (Join-Path $RepoRoot "installer\service\*") $serviceDir
 
 # --- Scripts, icon, notes -----------------------------------------------------
 Copy-Item -Recurse (Join-Path $RepoRoot "installer\tools") (Join-Path $Stage "tools")
-Copy-Item (Join-Path $RepoRoot "simulator\printer_simulator.py"), (Join-Path $RepoRoot "simulator\Test-Spoolman.bat") (Join-Path $Stage "tools")
+foreach ($file in "printer_simulator.py", "Test-Spoolman.bat", "bambu_simulator.py", "Test-Bambu.bat") {
+    Copy-Item (Join-Path $RepoRoot "simulator\$file") (Join-Path $Stage "tools")
+}
 Copy-Item (Join-Path $serverDir "client\dist\favicon.ico") (Join-Path $Stage "spoolman.ico")
 Copy-Item (Join-Path $RepoRoot "LICENSE") (Join-Path $Stage "LICENSE-installer.txt")
 @"

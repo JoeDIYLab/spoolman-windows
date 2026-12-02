@@ -23,7 +23,8 @@ $ErrorActionPreference = "Stop"
 $DataRoot   = Join-Path $env:ProgramData "Spoolman"
 $LogDir     = Join-Path $DataRoot "logs"
 $ConfigFile = Join-Path $DataRoot "spoolman.env"
-$LogFile    = Join-Path $LogDir "install.log"
+$BambuConfigFile = Join-Path $DataRoot "bambu-printers.ini"
+$LogFile   = Join-Path $LogDir "install.log"
 $Python     = Join-Path $InstallDir "python\python.exe"
 $ServiceExe = Join-Path $InstallDir "service\SpoolmanService.exe"
 
@@ -104,6 +105,46 @@ SPOOLMAN_AUTOMATIC_BACKUP=TRUE
     Set-Content -Path $ConfigFile -Value $template -Encoding UTF8
 }
 
+function Write-BambuConfig {
+    $template = @"
+; ---------------------------------------------------------------------------
+;  Bambu Lab printers
+; ---------------------------------------------------------------------------
+;  Spoolman records the filament your Bambu Lab printers use (A1, A1 mini,
+;  P1S, P1P, P2S, X1, H2D...). Add one section per printer, save this file,
+;  then restart Spoolman (Spoolman Manager > "Restart Spoolman").
+;
+;  Lines starting with ; are comments. Remove the ; in front of the example
+;  lines below and fill in your printer's details:
+;
+;    [name]       A short name for the printer, e.g. [P1S] or [H2D]. You use it
+;                 in Spoolman: the spool in AMS slot A1 gets the location
+;                 "P1S A1", the external spool "P1S Ext".
+;    ip           The printer's IP address
+;                 (printer screen: Settings > Network / WLAN).
+;    serial       The printer's serial number
+;                 (printer screen: Settings > Device, or in Bambu Studio).
+;    access_code  The 8-character LAN access code
+;                 (printer screen: Settings > Network / WLAN > Access Code).
+;
+;  Guide: https://github.com/JoeDIYLab/spoolman-windows/blob/main/docs/bambu-lab.md
+; ---------------------------------------------------------------------------
+
+;[P1S]
+;ip = 192.168.1.60
+;serial = 01P00A123456789
+;access_code = 12345678
+
+;[H2D]
+;ip = 192.168.1.61
+;serial = 0948AD123456789
+;access_code = 87654321
+"@
+    Set-Content -Path $BambuConfigFile -Value $template -Encoding UTF8
+    # Access codes are stored here, so only administrators (and the service) may read it.
+    & icacls.exe $BambuConfigFile /inheritance:r /grant:r "*S-1-5-32-544:(F)" "*S-1-5-18:(F)" | Out-Null
+}
+
 function Set-ConfiguredPort([int]$NewPort) {
     $lines = @(Get-Content $ConfigFile)
     $found = $false
@@ -137,6 +178,10 @@ try {
     }
     $Port = Get-ConfiguredPort
     Write-Log "Spoolman will use port $Port"
+    if (-not (Test-Path $BambuConfigFile)) {
+        Write-BambuConfig
+        Write-Log "Created Bambu Lab printer settings file $BambuConfigFile"
+    }
 
     # 2. Python packages. Installed here rather than at build time because pip
     #    writes the install location into the small .exe helpers it creates.

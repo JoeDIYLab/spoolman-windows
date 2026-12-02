@@ -65,6 +65,7 @@ Name: "{group}\Open Spoolman"; Filename: "{#PowerShell}"; Parameters: "{#PSArgs}
 Name: "{group}\Spoolman Manager"; Filename: "{#PowerShell}"; Parameters: "{#PSArgs} -File ""{app}\tools\SpoolmanManager.ps1"""; IconFilename: "{app}\spoolman.ico"; Comment: "Start, stop, back up and configure Spoolman"
 Name: "{group}\Spoolman address for printers"; Filename: "{#PowerShell}"; Parameters: "{#PSArgs} -WindowStyle Hidden -File ""{app}\tools\SpoolmanManager.ps1"" -Action Address"; IconFilename: "{app}\spoolman.ico"; Comment: "Show the address to enter on your 3D printers"
 Name: "{group}\Test Spoolman (simulated printers)"; Filename: "{app}\tools\Test-Spoolman.bat"; WorkingDir: "{app}\tools"; IconFilename: "{app}\spoolman.ico"; Comment: "Simulate 3D printers using filament and check that Spoolman records it correctly"
+Name: "{group}\Test Bambu Lab bridge (simulated printers)"; Filename: "{app}\tools\Test-Bambu.bat"; WorkingDir: "{app}\tools"; IconFilename: "{app}\spoolman.ico"; Comment: "Simulate Bambu Lab printers and check that their filament use is recorded"
 Name: "{group}\Spoolman help";Filename: "{#ProjectUrl}#readme"
 Name: "{group}\Uninstall Spoolman"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Spoolman"; Filename: "{#PowerShell}"; Parameters: "{#PSArgs} -WindowStyle Hidden -File ""{app}\tools\SpoolmanManager.ps1"" -Action Open"; IconFilename: "{app}\spoolman.ico"; Comment: "Open Spoolman in your web browser"; Tasks: desktopicon

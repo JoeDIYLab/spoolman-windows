@@ -19,6 +19,7 @@ DATA_ROOT = Path(
     or Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "Spoolman"
 )
 CONFIG_FILE = DATA_ROOT / "spoolman.env"
+BAMBU_CONFIG_FILE = DATA_ROOT / "bambu-printers.ini"
 
 
 def read_config(path: Path) -> dict[str, str]:
@@ -33,6 +34,28 @@ def read_config(path: Path) -> dict[str, str]:
         key, value = line.split("=", 1)
         values[key.strip()] = value.strip().strip('"').strip("'")
     return values
+
+
+def start_bambu_bridge(settings: dict[str, str], port: int) -> None:
+    """Start the Bambu Lab bridge (bambu_bridge.py) if any printers are set up.
+
+    It runs in the background of this process. A problem with it must never stop Spoolman.
+    """
+    try:
+        # The embeddable Python doesn't add the script's folder to sys.path by itself.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import bambu_bridge
+
+        bridge = bambu_bridge.start_in_background(
+            config_file=BAMBU_CONFIG_FILE,
+            spoolman_url=f"http://127.0.0.1:{port}",
+            data_dir=Path(settings["SPOOLMAN_DIR_DATA"]),
+            log_dir=Path(settings["SPOOLMAN_DIR_LOGS"]),
+        )
+        if bridge is not None:
+            print(f"Bambu Lab bridge started for {len(bridge.printers)} printer(s)", flush=True)
+    except Exception as exc:
+        print(f"Bambu Lab bridge not started: {exc}", flush=True)
 
 
 def main() -> None:
@@ -69,6 +92,7 @@ def main() -> None:
 
     print(f"Starting Spoolman on {settings['SPOOLMAN_HOST']}:{port}", flush=True)
     print(f"Settings file: {CONFIG_FILE}", flush=True)
+    start_bambu_bridge(settings, port)
 
     import uvicorn
 

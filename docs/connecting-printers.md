@@ -9,6 +9,7 @@ Spoolman updates the spool automatically. You only tell the printer which spool 
 - [Klipper with Mainsail or Fluidd (Moonraker)](#klipper-with-mainsail-or-fluidd-moonraker)
 - [OctoPrint](#octoprint)
 - [Home Assistant](#home-assistant)
+- [Bambu Lab](bambu-lab.md) (separate page)
 - [Other printers and software](#other-printers-and-software)
 
 ---
@@ -183,7 +184,8 @@ asks for the Spoolman URL, enter your address from step 1.
 | **Klipper** (Mainsail, Fluidd, KlipperScreen) | ✅ Built in via Moonraker (see above) |
 | **OctoPrint** (any printer) | ✅ With the Spoolman plugin (see above) |
 | **[OctoEverywhere](https://octoeverywhere.com/spoolman)** | ✅ Supported |
-| **Bambu Lab, Prusa (PrusaLink/Connect), stock Creality OS** | ❌ No built-in Spoolman support. Use Spoolman manually (weigh spools, or enter the grams each print used), or look for community add-ons. |
+| **Bambu Lab** (A1, A1 mini, P1S, P1P, P2S, X1, H2D) | ✅ With the built-in Bambu Lab bridge – see [Bambu Lab printers](bambu-lab.md) |
+| **Prusa (PrusaLink/Connect), stock Creality OS** | ❌ No built-in Spoolman support. Use Spoolman manually (weigh spools, or enter the grams each print used), or look for community add-ons. |
 | **Your own scripts** | ✅ Spoolman has a full [REST API](https://donkie.github.io/Spoolman/). On Windows it's at `http://<address>:7912/api/v1/` |
 
 See the "Spoolman integrates with" list in the
